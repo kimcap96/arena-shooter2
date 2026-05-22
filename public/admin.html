@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚙️ ADMIN CONFIG — Arena Shooter</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 30%, #1a1030 0%, #08080f 70%);
+      color: #e0e0e0;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      border-bottom: 1px solid #2a2a44;
+      padding-bottom: 15px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 600;
+    }
+
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      padding: 8px 12px;
+      background: rgba(26, 26, 40, 0.6);
+      border: 1px solid #2a2a44;
+      border-radius: 4px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #44bb44;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+      border-bottom: 1px solid #2a2a44;
+      padding-bottom: 0;
+    }
+
+    .tab-btn {
+      padding: 12px 24px;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: #999;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+
+    .tab-btn:hover {
+      color: #ddd;
+    }
+
+    .tab-btn.active {
+      color: #ff4444;
+      border-bottom-color: #ff4444;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .section {
+      background: rgba(26, 26, 40, 0.9);
+      border: 1px solid #2a2a44;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .live-badge {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 3px;
+      background: rgba(68, 187, 68, 0.2);
+      color: #44bb44;
+    }
+
+    .live-badge.restart {
+      background: rgba(255, 170, 68, 0.2);
+      color: #ffaa44;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 4px;
+      border-left: 3px solid transparent;
+    }
+
+    .field-row:hover {
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .field-label {
+      flex: 0 0 180px;
+      font-size: 14px;
+      color: #ccc;
+    }
+
+    .field-input {
+      flex: 0 0 100px;
+      padding: 8px 12px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid #444;
+      border-radius: 4px;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: #ff4444;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .btn-save {
+      padding: 8px 16px;
+      background: #ff4444;
+      border: none;
+      color: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-save:hover {
+      background: #ff6666;
+    }
+
+    .btn-save:active {
+      transform: scale(0.98);
+    }
+
+    .btn-reset {
+      padding: 10px 18px;
+      background: #4488ff;
+      border: none;
+      color: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-reset:hover {
+      background: #6699ff;
+    }
+
+    .btn-reset:active {
+      transform: scale(0.98);
+    }
+
+    .field-status {
+      flex: 0 0 160px;
+      font-size: 13px;
+      min-height: 18px;
+      color: #44bb44;
+    }
+
+    .field-status.warn {
+      color: #ffaa44;
+    }
+
+    .field-status.err {
+      color: #ff6666;
+    }
+
+    .weapon-card {
+      background: rgba(0, 0, 0, 0.2);
+      border-left: 4px solid #ff4444;
+      border-radius: 4px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    .weapon-card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #fff;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px 20px;
+      color: #888;
+    }
+
+    .error-msg {
+      background: rgba(255, 102, 102, 0.1);
+      border: 1px solid #ff6666;
+      border-radius: 4px;
+      padding: 16px;
+      margin-bottom: 20px;
+      color: #ff8888;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>⚙️ ADMIN CONFIG</h1>
+      <div style="display: flex; gap: 15px; align-items: center;">
+        <button class="btn-reset" onclick="resetConfig()">↺ 기본값으로 복원</button>
+        <div class="status-indicator">
+          <div class="status-dot"></div>
+          <span id="status-text">연결 중...</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('weapons')">🔫 무기 설정</button>
+      <button class="tab-btn" onclick="switchTab('bot')">🤖 봇 AI</button>
+      <button class="tab-btn" onclick="switchTab('skills')">⚔️ 캐릭터 스킬</button>
+      <button class="tab-btn" onclick="switchTab('rules')">📋 게임 규칙</button>
+    </div>
+
+    <div id="error-container"></div>
+
+    <!-- Tab 1: Weapons -->
+    <div id="weapons" class="tab-content active">
+      <div id="weapons-loading" class="loading">설정 로드 중...</div>
+      <div id="weapons-content"></div>
+    </div>
+
+    <!-- Tab 2: BOT -->
+    <div id="bot" class="tab-content">
+      <div id="bot-loading" class="loading">설정 로드 중...</div>
+      <div id="bot-content"></div>
+    </div>
+
+    <!-- Tab 3: Skills -->
+    <div id="skills" class="tab-content">
+      <div id="skills-loading" class="loading">설정 로드 중...</div>
+      <div id="skills-content"></div>
+    </div>
+
+    <!-- Tab 4: Rules -->
+    <div id="rules" class="tab-content">
+      <div id="rules-loading" class="loading">설정 로드 중...</div>
+      <div id="rules-content"></div>
+    </div>
+  </div>
+
+  <script>
+    let configData = null;
+
+    async function loadConfig() {
+      console.log('=== loadConfig START ===');
+      try {
+        console.log('1. Fetching /api/config/all...');
+        const response = await fetch('/api/config/all');
+        console.log('2. Response status:', response.status);
+
+        if (!response.ok) {
+          const errText = await response.text();
+          console.error('3. Server error:', errText);
+          throw new Error(`HTTP ${response.status}: ${errText.substring(0, 100)}`);
+        }
+
+        const jsonData = await response.json();
+        console.log('4. Config JSON loaded:', jsonData);
+        configData = jsonData;
+        console.log('5. configData set:', configData);
+        document.getElementById('status-text').textContent = '✓ 설정 로드됨';
+        console.log('6. Calling renderUI()...');
+        renderUI();
+        console.log('7. renderUI() complete');
+      } catch (err) {
+        console.error('X. Load error:', err);
+        showError('설정 로드 실패: ' + err.message);
+      }
+      console.log('=== loadConfig END ===');
+    }
+
+    function showError(msg) {
+      const container = document.getElementById('error-container');
+      container.innerHTML = `<div class="error-msg">❌ ${msg}</div>`;
+    }
+
+    function renderUI() {
+      renderWeapons();
+      renderBot();
+      renderSkills();
+      renderRules();
+    }
+
+    function renderWeapons() {
+      const weapons = configData.weapons;
+      const html = Object.entries(weapons).map(([id, data]) => `
+        <div class="weapon-card">
+          <div class="weapon-card-title">${id.toUpperCase()} — ${data.name}</div>
+          ${renderField(id, data, 'damage', '데미지')}
+          ${renderField(id, data, 'cooldownMs', '쿨다운 (ms)')}
+          ${renderField(id, data, 'speed', '이동 속도')}
+          ${renderField(id, data, 'range', '사거리 (px)')}
+          ${data.bulletSpeed ? renderField(id, data, 'bulletSpeed', '탄환 속도') : ''}
+          ${data.burstCount ? renderField(id, data, 'burstCount', '연사 횟수') : ''}
+          ${data.burstIntervalMs ? renderField(id, data, 'burstIntervalMs', '연사 간격 (ms)') : ''}
+        </div>
+      `).join('');
+      document.getElementById('weapons-content').innerHTML = html;
+      document.getElementById('weapons-loading').style.display = 'none';
+    }
+
+    function renderBot() {
+      const bot = configData.bot;
+      const html = `
+        <div class="section">
+          <div class="section-title">
+            🤖 봇 AI 난이도
+            <span class="live-badge">🟢 즉시 적용</span>
+          </div>
+          ${renderField('BOT', bot, 'reactionMs', '반응 시간 (ms)')}
+          ${renderField('BOT', bot, 'aimLerpRanged', '원거리 조준 속도')}
+          ${renderField('BOT', bot, 'aimLerpMelee', '근접 조준 속도')}
+          ${renderField('BOT', bot, 'aimAcquireDeg', '조준 허용 각도 (°)')}
+          ${renderField('BOT', bot, 'spreadBaseDeg', '근거리 오차 (°)')}
+          ${renderField('BOT', bot, 'spreadMaxDeg', '원거리 오차 (°)')}
+          ${renderField('BOT', bot, 'spreadDistRef', '오차 기준 거리 (px)')}
+          ${renderField('BOT', bot, 'missChance', '빗나감 확률 (0~1)')}
+        </div>
+        <div class="section">
+          <div class="section-title">
+            ⚖️ 무기 가중치 (합계 1.0 권장)
+            <span class="live-badge">🟢 즉시 적용</span>
+          </div>
+          ${renderField('BOT.weaponWeights', bot.weaponWeights, 'pistol', '권총 (pistol)')}
+          ${renderField('BOT.weaponWeights', bot.weaponWeights, 'katana', '카타나 (katana)')}
+          ${renderField('BOT.weaponWeights', bot.weaponWeights, 'rifle', '라이플 (rifle)')}
+          <div style="margin-top: 16px; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 4px; font-size: 13px; color: #aaa;">
+            현재 합계: <span id="weights-sum">0</span> (권장: 1.0)
+          </div>
+        </div>
+      `;
+      document.getElementById('bot-content').innerHTML = html;
+      document.getElementById('bot-loading').style.display = 'none';
+      updateWeightsSum();
+    }
+
+    function renderSkills() {
+      if (!configData || !configData.skills) {
+        document.getElementById('skills-content').innerHTML = '<div class="loading">스킬 데이터 없음</div>';
+        console.error('[renderSkills] configData.skills is missing:', configData);
+        return;
+      }
+
+      const skills = configData.skills;
+      console.log('[renderSkills] skills loaded:', skills);
+      const skillSections = [
+        {
+          title: '⏩ 공통 스킬',
+          skills: [
+            { key: 'ROLL', label: '구르기 (Space)', fields: ['cooldownMs', 'durationMs', 'speed'] }
+          ]
+        },
+        {
+          title: '🔫 권총 스킬',
+          skills: [
+            { key: 'PISTOL_Q', label: 'Q - 5발 연사', fields: ['cooldownMs', 'shots', 'damageMul'] },
+            { key: 'PISTOL_E', label: 'E - 발차기', fields: ['cooldownMs', 'range', 'knockbackImpulse', 'knockbackMs'] }
+          ]
+        },
+        {
+          title: '🎯 라이플 스킬',
+          skills: [
+            { key: 'RIFLE_Q', label: 'Q - 연사 부스트', fields: ['cooldownMs', 'durationMs', 'cooldownMul', 'spreadDeg'] },
+            { key: 'RIFLE_E', label: 'E - 갈고리', fields: ['cooldownMs', 'hookRange', 'hookSpeed', 'dashDelayMs', 'dashMs'] }
+          ]
+        },
+        {
+          title: '⚔️ 카타나 스킬',
+          skills: [
+            { key: 'SWORD_Q', label: 'Q - 대시', fields: ['cooldownMs', 'durationMs', 'speed', 'damageReduction'] },
+            { key: 'SWORD_E', label: 'E - 튕겨내기', fields: ['cooldownMs', 'durationMs', 'arcDeg'] }
+          ]
+        }
+      ];
+
+      const html = skillSections.map(section => `
+        <div class="section">
+          <div class="section-title">
+            ${section.title}
+            <span class="live-badge">🟢 즉시 적용</span>
+          </div>
+          ${section.skills.map(skill => `
+            <div style="background: rgba(0,0,0,0.15); border-radius: 4px; padding: 12px; margin-bottom: 16px; border-left: 3px solid #4488ff;">
+              <div style="font-weight: 600; margin-bottom: 12px; color: #fff;">${skill.label}</div>
+              ${skill.fields.map(field => {
+                const fieldLabel = {
+                  'cooldownMs': '쿨다운 (ms)', 'durationMs': '지속 시간 (ms)', 'speed': '속도',
+                  'shots': '발사 횟수', 'damageMul': '데미지 배수', 'range': '범위',
+                  'knockbackImpulse': '넉백 힘', 'knockbackMs': '넉백 시간 (ms)',
+                  'cooldownMul': '쿨다운 배수', 'spreadDeg': '조준 오차 (°)',
+                  'hookRange': '갈고리 범위', 'hookSpeed': '갈고리 속도', 'dashDelayMs': '대시 딜레이 (ms)', 'dashMs': '대시 지속 (ms)',
+                  'damageReduction': '데미지 감소율', 'arcDeg': '호 각도 (°)'
+                }[field] || field;
+                return renderSkillField(`SKILLS.${skill.key}`, skills[skill.key], field, fieldLabel);
+              }).join('')}
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+
+      document.getElementById('skills-content').innerHTML = html;
+      document.getElementById('skills-loading').style.display = 'none';
+    }
+
+    function renderSkillField(prefix, obj, key, label) {
+      const path = `${prefix}.${key}`;
+      const value = obj[key];
+      const isLive = configData.editablePaths[path];
+      const badge = isLive ?
+        '<span class="live-badge">🟢 즉시 적용</span>' :
+        '<span class="live-badge restart">🟡 재시작 필요</span>';
+
+      return `
+        <div class="field-row">
+          <span class="field-label">${label}</span>
+          <input type="number" class="field-input" data-path="${path}" value="${value}" step="any">
+          <button class="btn-save" onclick="saveField(this)">저장</button>
+          <span class="field-status"></span>
+          ${badge}
+        </div>
+      `;
+    }
+
+    function renderRules() {
+      const rules = configData.rules;
+      const paths = configData.editablePaths;
+
+      const sections = [
+        {
+          title: '기본 스탯',
+          fields: [
+            ['PLAYER_HP_MAX', '최대 체력'],
+            ['PLAYER_RADIUS', '충돌 반지름 (px)'],
+            ['PLAYER_ARMOR_MAX', '최대 방어구'],
+            ['PLAYER_ARMOR_INITIAL', '초기 방어구'],
+            ['ARMOR_ABSORPTION', '방어구 흡수율 (0~1)'],
+          ]
+        },
+        {
+          title: '매치 규칙',
+          fields: [
+            ['KILLS_TO_WIN', '킬 목표'],
+            ['MATCH_DURATION_MS', '매치 시간 (ms)'],
+            ['RESPAWN_MS', '리스폰 대기 (ms)'],
+          ]
+        },
+        {
+          title: '물약 (HP 회복)',
+          fields: [
+            ['POTION_COUNT', '동시 존재 수'],
+            ['POTION_HEAL', '회복량'],
+            ['POTION_RESPAWN_MS', '재등장 시간 (ms)'],
+            ['POTION_PICKUP_R', '줍기 반경 (px)'],
+          ]
+        },
+        {
+          title: '기타',
+          fields: [
+            ['DOOR_INTERACT_R', '문 상호작용 반경 (px)'],
+          ]
+        }
+      ];
+
+      const html = sections.map(section => `
+        <div class="section">
+          <div class="section-title">${section.title}</div>
+          ${section.fields.map(([key, label]) => {
+            const isLive = paths[key];
+            const badge = isLive ?
+              '<span class="live-badge">🟢 즉시 적용</span>' :
+              '<span class="live-badge restart">🟡 재시작 필요</span>';
+            return `
+              <div class="field-row">
+                <span class="field-label">${label}</span>
+                <input type="number" class="field-input" data-path="${key}" value="${rules[key]}" step="any">
+                <button class="btn-save" onclick="saveField(this)">저장</button>
+                <span class="field-status"></span>
+                ${badge}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+
+      document.getElementById('rules-content').innerHTML = html;
+      document.getElementById('rules-loading').style.display = 'none';
+    }
+
+    function renderField(prefix, obj, key, label) {
+      const path = prefix === 'BOT' ? `BOT.${key}` :
+                   prefix === 'BOT.weaponWeights' ? `BOT.weaponWeights.${key}` :
+                   `WEAPONS.${prefix}.${key}`;
+      const value = obj[key];
+      const isLive = configData.editablePaths[path];
+      const badge = isLive ?
+        '<span class="live-badge">🟢 즉시 적용</span>' :
+        '<span class="live-badge restart">🟡 재시작 필요</span>';
+
+      return `
+        <div class="field-row">
+          <span class="field-label">${label}</span>
+          <input type="number" class="field-input" data-path="${path}" value="${value}" step="any">
+          <button class="btn-save" onclick="saveField(this)">저장</button>
+          <span class="field-status"></span>
+          ${badge}
+        </div>
+      `;
+    }
+
+    async function saveField(btn) {
+      const row = btn.closest('.field-row');
+      const input = row.querySelector('.field-input');
+      const status = row.querySelector('.field-status');
+      const path = input.dataset.path;
+      const value = Number(input.value);
+
+      console.log(`[saveField] path="${path}", value=${value}`);
+
+      try {
+        const result = await fetch('/api/config', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ path, value }),
+        }).then(r => r.json());
+
+        console.log(`[saveField] result:`, result);
+
+        if (result.ok) {
+          status.textContent = result.live ? '✅ 적용됨' : '⚠️ 재시작 필요';
+          status.classList.remove('warn', 'err');
+          if (!result.live) status.classList.add('warn');
+          setTimeout(() => { status.textContent = ''; status.className = 'field-status'; }, 3000);
+          updateWeightsSum();
+        } else {
+          status.textContent = '❌ ' + result.error;
+          status.className = 'field-status err';
+          console.error('[saveField] Server error:', result.error);
+        }
+      } catch (err) {
+        status.textContent = '❌ ' + err.message;
+        status.className = 'field-status err';
+        console.error('[saveField] Fetch error:', err);
+      }
+    }
+
+    function updateWeightsSum() {
+      const inputs = document.querySelectorAll('[data-path^="BOT.weaponWeights"]');
+      let sum = 0;
+      inputs.forEach(inp => { sum += Number(inp.value); });
+      const sumEl = document.getElementById('weights-sum');
+      if (sumEl) {
+        sumEl.textContent = sum.toFixed(2);
+        sumEl.style.color = Math.abs(sum - 1.0) < 0.01 ? '#44bb44' : '#ffaa44';
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(tabName).classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    async function resetConfig() {
+      if (!confirm('⚠️ 모든 설정을 초기값으로 복원하시겠습니까?')) return;
+
+      try {
+        const result = await fetch('/api/config/reset', { method: 'POST' }).then(r => r.json());
+        if (result.ok) {
+          alert('✅ ' + result.message);
+          location.reload();
+        } else {
+          alert('❌ ' + result.error);
+        }
+      } catch (err) {
+        alert('❌ 복원 실패: ' + err.message);
+      }
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', loadConfig);
+  </script>
+</body>
+</html>

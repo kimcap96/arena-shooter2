@@ -1,0 +1,11 @@
+{
+  "nextId": 2,
+  "users": [
+    {
+      "id": 1,
+      "username": "coca120",
+      "passwordHash": "$2a$10$5ZFUsL3bMmy/UT8asya.8e4djTNA2AzzS0jG95QlN8cOGd3PeQ1Xm",
+      "createdAt": 1779123514200
+    }
+  ]
+}

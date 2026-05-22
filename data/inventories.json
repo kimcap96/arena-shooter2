@@ -1,0 +1,27 @@
+{
+  "1": [
+    {
+      "itemId": "boost_gold_1h",
+      "qty": 1,
+      "acquiredAt": 1779123755498
+    },
+    {
+      "itemId": "boost_xp_1h",
+      "qty": 1,
+      "acquiredAt": 1779123756277
+    },
+    {
+      "itemId": "weapon_sword_obsidian",
+      "acquiredAt": 1779123757298
+    },
+    {
+      "itemId": "skin_gold_vip",
+      "acquiredAt": 1779197395654
+    },
+    {
+      "itemId": "boots_leather",
+      "qty": 1,
+      "acquiredAt": 1779463188198
+    }
+  ]
+}

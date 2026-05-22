@@ -1,0 +1,159 @@
+[
+  {
+    "accountId": 1,
+    "currency": "GOLD",
+    "amount": 500,
+    "balanceAfter": 500,
+    "reason": "SIGNUP_BONUS",
+    "at": 1779123514205
+  },
+  {
+    "accountId": 1,
+    "currency": "GOLD",
+    "amount": 100,
+    "balanceAfter": 600,
+    "reason": "AD_REWARD",
+    "at": 1779123527948
+  },
+  {
+    "accountId": 1,
+    "currency": "CASH",
+    "amount": 100,
+    "balanceAfter": 100,
+    "reason": "IAP_PURCHASE",
+    "refId": "cash_100",
+    "purchaseToken": "demo-token-1779123541819",
+    "at": 1779123541823
+  },
+  {
+    "accountId": 1,
+    "currency": "CASH",
+    "amount": 1200,
+    "balanceAfter": 1300,
+    "reason": "IAP_PURCHASE",
+    "refId": "cash_1000",
+    "purchaseToken": "demo-token-1779123544387",
+    "at": 1779123544391
+  },
+  {
+    "accountId": 1,
+    "currency": "CASH",
+    "amount": -60,
+    "balanceAfter": 1240,
+    "reason": "SHOP_PURCHASE",
+    "refId": "boost_gold_1h",
+    "at": 1779123755500
+  },
+  {
+    "accountId": 1,
+    "currency": "CASH",
+    "amount": -50,
+    "balanceAfter": 1190,
+    "reason": "SHOP_PURCHASE",
+    "refId": "boost_xp_1h",
+    "at": 1779123756279
+  },
+  {
+    "accountId": 1,
+    "currency": "CASH",
+    "amount": -250,
+    "balanceAfter": 940,
+    "reason": "SHOP_PURCHASE",
+    "refId": "weapon_sword_obsidian",
+    "at": 1779123757299
+  },
+  {
+    "accountId": 1,
+    "currency": "GOLD",
+    "amount": 100,
+    "balanceAfter": 700,
+    "reason": "AD_REWARD",
+    "at": 1779193112510
+  },
+  {
+    "accountId": 1,
+    "currency": "CASH",
+    "amount": 1200,
+    "balanceAfter": 2140,
+    "reason": "IAP_PURCHASE",
+    "refId": "cash_1000",
+    "purchaseToken": "demo-token-1779194210800",
+    "at": 1779194210804
+  },
+  {
+    "accountId": 1,
+    "currency": "CASH",
+    "amount": 1200,
+    "balanceAfter": 3340,
+    "reason": "IAP_PURCHASE",
+    "refId": "cash_1000",
+    "purchaseToken": "demo-token-1779194214009",
+    "at": 1779194214012
+  },
+  {
+    "accountId": 1,
+    "currency": "CASH",
+    "amount": 1200,
+    "balanceAfter": 4540,
+    "reason": "IAP_PURCHASE",
+    "refId": "cash_1000",
+    "purchaseToken": "demo-token-1779195584653",
+    "at": 1779195584662
+  },
+  {
+    "accountId": 1,
+    "currency": "GOLD",
+    "amount": 100,
+    "balanceAfter": 800,
+    "reason": "AD_REWARD",
+    "at": 1779197364274
+  },
+  {
+    "accountId": 1,
+    "currency": "CASH",
+    "amount": -200,
+    "balanceAfter": 4340,
+    "reason": "SHOP_PURCHASE",
+    "refId": "skin_gold_vip",
+    "at": 1779197395655
+  },
+  {
+    "accountId": 1,
+    "currency": "CASH",
+    "amount": 1200,
+    "balanceAfter": 5540,
+    "reason": "IAP_PURCHASE",
+    "refId": "cash_1000",
+    "purchaseToken": "demo-token-1779335868227",
+    "at": 1779335868240
+  },
+  {
+    "accountId": 1,
+    "currency": "CASH",
+    "amount": 1200,
+    "balanceAfter": 6740,
+    "reason": "IAP_PURCHASE",
+    "refId": "cash_1000",
+    "purchaseToken": "demo-token-1779335870355",
+    "at": 1779335870359
+  },
+  {
+    "accountId": 1,
+    "currency": "CASH",
+    "amount": 1200,
+    "balanceAfter": 7940,
+    "reason": "IAP_PURCHASE",
+    "refId": "cash_1000",
+    "purchaseToken": "demo-token-1779372459913",
+    "at": 1779372459925
+  },
+  {
+    "accountId": 1,
+    "currency": "GOLD",
+    "amount": -250,
+    "balanceAfter": 550,
+    "reason": "SHOP_PURCHASE",
+    "refId": "boots_leather",
+    "at": 1779463188200
+  }
+]

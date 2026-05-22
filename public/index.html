@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arena Shooter — Phase 2-3 Demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============ LOBBY ============ -->
+  <div id="screen-lobby" class="screen active">
+    <div class="title-block">
+      <h1>ARENA SHOOTER</h1>
+      <p class="subtitle">4v4 Capture the Flag</p>
+    </div>
+
+    <!-- Account strip (logged in / out) -->
+    <div class="card account-bar">
+      <div id="account-status">
+        <span class="muted">로그인하지 않음 — 게스트로 플레이 중 (진행도 저장 안 됨)</span>
+      </div>
+      <div class="account-buttons">
+        <button id="btn-show-login" class="ghost">로그인 / 회원가입</button>
+        <button id="btn-show-stats" class="ghost" disabled>⚡ 능력치</button>
+        <button id="btn-show-skin" class="ghost" disabled>👕 스킨</button>
+        <button id="btn-show-shop" class="ghost" disabled>🛒 상점</button>
+        <button id="btn-logout" class="ghost hidden">로그아웃</button>
+      </div>
+      <!-- Inline level/xp bar (only shown when logged in) -->
+      <div id="level-strip" class="level-strip hidden">
+        <span class="lbl-sm">LV</span><b id="lvl-num">1</b>
+        <div id="lvl-bar"><div id="lvl-fill"></div></div>
+        <span id="lvl-xp" class="muted">0 / 100 XP</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="lbl">닉네임</label>
+      <input id="nickname" maxlength="12" value="Player1" autocomplete="off">
+
+      <div class="mode-row">
+        <button id="btn-single" class="primary">🤖 싱글 (4v4 vs BOT)</button>
+        <button id="btn-siege-single" class="primary">⚔️ 시즈 (싱글)</button>
+      </div>
+      <div class="mode-row">
+        <button id="btn-quickmatch" class="primary">⚡ 빠른 매치</button>
+        <button id="btn-multi-toggle">👥 방 코드 입장</button>
+      </div>
+
+      <div id="multi-form" class="multi-form hidden">
+        <label class="lbl">방 코드 (대문자/숫자)</label>
+        <div class="row">
+          <input id="room-code" maxlength="8" placeholder="예: ABCD" autocomplete="off">
+          <button id="btn-multi-next" class="primary">다음</button>
+        </div>
+        <p class="hint">같은 코드를 입력한 친구와 같은 방에 입장합니다 (맵 자동 배정).</p>
+      </div>
+    </div>
+
+    <div class="card help">
+      <h3>조작 방법</h3>
+      <div class="keys">
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동</div>
+        <div><span class="mouse">🖱</span> 마우스 조준</div>
+        <div><span class="mouse">🖱←</span> 좌클릭 공격</div>
+        <div><kbd>SPACE</kbd> 구르기</div>
+        <div><kbd>Q</kbd><kbd>E</kbd> 무기 스킬</div>
+        <div><kbd>F</kbd> 문 열기/닫기</div>
+        <div><kbd>TAB</kbd> 스코어보드</div>
+      </div>
+      <p class="rule" id="mode-rule">먼저 <b>5킬</b> 달성 또는 <b>3분</b> 경과 시 매치 종료 (CTF 모드)</p>
+    </div>
+  </div>
+
+  <!-- ============ LOGIN / REGISTER ============ -->
+  <div id="screen-auth" class="screen">
+    <div class="title-block">
+      <h1>ACCOUNT</h1>
+      <p class="subtitle">로그인하면 레벨/골드/스킨이 영구 저장됩니다</p>
+    </div>
+    <div class="card auth-card">
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active">LOGIN</button>
+        <button id="tab-register" class="auth-tab">REGISTER</button>
+      </div>
+      <div id="auth-form-login" class="auth-pane">
+        <label class="lbl">아이디</label>
+        <input id="login-username" maxlength="16" autocomplete="username">
+        <label class="lbl">비밀번호</label>
+        <input id="login-password" type="password" autocomplete="current-password">
+        <button id="btn-do-login" class="primary">LOGIN</button>
+        <p id="auth-err" class="hint-sm err"></p>
+      </div>
+      <div id="auth-form-register" class="auth-pane hidden">
+        <label class="lbl">아이디 (3~16자, 영문/숫자/_)</label>
+        <input id="reg-username" maxlength="16" autocomplete="off">
+        <label class="lbl">비밀번호 (최소 4자)</label>
+        <input id="reg-password" type="password" autocomplete="new-password">
+        <button id="btn-do-register" class="primary">REGISTER (+500 골드)</button>
+        <p id="auth-err-reg" class="hint-sm err"></p>
+      </div>
+      <div class="auth-actions">
+        <button id="btn-auth-back" class="ghost">← 로비로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MAP SELECT (single only) ============ -->
+  <div id="screen-map" class="screen">
+    <div class="title-block">
+      <h1>MAP SELECT</h1>
+      <p class="subtitle">싱글 플레이의 맵을 선택하세요 (멀티는 자동 배정)</p>
+    </div>
+    <div id="map-grid" class="map-grid"></div>
+    <div class="weapon-actions">
+      <button id="btn-map-back" class="ghost">← 뒤로</button>
+      <button id="btn-map-next" class="primary" disabled>다음 (무기 선택)</button>
+    </div>
+  </div>
+
+  <!-- ============ SHOP ============ -->
+  <div id="screen-shop" class="screen">
+    <div class="title-block">
+      <h1>SHOP</h1>
+      <p class="subtitle">스킨/소비템 + 광고 시청 리워드 + 캐시 충전</p>
+    </div>
+    <div class="card shop-bar">
+      <div class="wallet-row">
+        <span class="lbl-sm">GOLD</span><b id="wallet-gold">0</b>
+        <span class="lbl-sm" style="margin-left:24px">CASH</span><b id="wallet-cash">0</b>
+      </div>
+      <div class="shop-actions">
+        <button id="btn-watch-ad" class="primary">📺 광고 시청 (+100 골드)</button>
+        <button id="btn-shop-back" class="ghost">← 로비</button>
+      </div>
+    </div>
+    <div class="shop-section-title">스킨 & 무기 도장</div>
+    <div id="shop-grid" class="shop-grid"></div>
+    <div class="shop-section-title">💎 캐시 충전 (Google Play Billing)</div>
+    <div id="iap-grid" class="shop-grid"></div>
+    <p class="hint-sm" style="text-align:center">캐시 충전은 데모 모드에서 즉시 지급됩니다. 실제 출시 시 Google Play Billing 검증을 거칩니다.</p>
+  </div>
+
+  <!-- ============ CHARACTER SELECT (pre-game) ============ -->
+  <div id="screen-character" class="screen">
+    <div class="title-block">
+      <h1>CHARACTER SELECT</h1>
+      <p class="subtitle">캐릭터마다 기본 무기와 스텟이 다릅니다</p>
+    </div>
+    <div id="character-grid" class="character-grid"></div>
+    <div class="weapon-actions">
+      <button id="btn-character-back" class="ghost">← 뒤로</button>
+      <button id="btn-start" class="primary" disabled>START</button>
+    </div>
+  </div>
+
+  <!-- ============ AP STATS (lobby) ============ -->
+  <div id="screen-stats" class="screen">
+    <div class="title-block">
+      <h1>ABILITY POINTS</h1>
+      <p class="subtitle">레벨 업마다 AP 1점을 받습니다. 스탯에 투자해서 캐릭터를 강화하세요</p>
+    </div>
+    <div class="card stats-panel">
+      <div class="stats-row">
+        <span id="ap-available" class="stat-header">남은 AP: 0</span>
+      </div>
+      <div class="stats-grid" id="stats-grid">
+        <!-- Generated dynamically -->
+      </div>
+    </div>
+    <div class="weapon-actions">
+      <button id="btn-stats-back" class="ghost">← 로비</button>
+    </div>
+  </div>
+
+  <!-- ============ SKIN SELECTION (lobby) ============ -->
+  <div id="screen-skin" class="screen">
+    <div class="title-block">
+      <h1>SKINS & EQUIPMENT</h1>
+      <p class="subtitle">캐릭터 스킨과 무기 스킨을 선택하세요</p>
+    </div>
+    <div class="skin-tabs">
+      <button id="tab-character-skins" class="tab-btn active" data-tab="character">캐릭터 스킨</button>
+      <button id="tab-weapon-skins" class="tab-btn" data-tab="weapon">무기 스킨</button>
+    </div>
+    <div class="card skin-panel">
+      <div id="character-skins-panel" class="skin-tab-panel active">
+        <div id="character-skins-grid" class="skins-grid">
+          <!-- Generated dynamically -->
+        </div>
+      </div>
+      <div id="weapon-skins-panel" class="skin-tab-panel">
+        <div id="weapon-skins-grid" class="skins-grid">
+          <!-- Generated dynamically -->
+        </div>
+      </div>
+    </div>
+    <div class="weapon-actions">
+      <button id="btn-skin-back" class="ghost">← 로비</button>
+    </div>
+  </div>
+
+  <!-- ============ GAME ============ -->
+  <div id="screen-game" class="screen">
+    <div id="hud">
+      <!-- 공통: HP / AR -->
+      <div class="hud-block">
+        <span class="lbl-sm">HP / AR</span>
+        <div id="hp-bar"><div id="hp-fill"></div><span id="hp-text">100</span></div>
+        <div id="ar-bar"><div id="ar-fill"></div><span id="ar-text">50</span></div>
+      </div>
+
+      <!-- CTF 모드: WEAPON -->
+      <div id="hud-weapon" class="hud-block">
+        <span class="lbl-sm">WEAPON</span>
+        <b id="weapon-label">-</b>
+      </div>
+
+      <!-- CTF 모드: TEAM HOLD -->
+      <div id="hud-team-hold" class="hud-block">
+        <span class="lbl-sm">TEAM HOLD</span>
+        <b id="team-score"><span class="team-blue">0.0</span> : <span class="team-red">0.0</span></b>
+      </div>
+
+      <!-- Siege 모드: AMMO -->
+      <div id="hud-ammo" class="hud-block hidden">
+        <span class="lbl-sm">AMMO</span>
+        <b id="ammo-display">-</b>
+      </div>
+
+      <!-- Siege 모드: NEXUS HP -->
+      <div id="hud-nexus" class="hud-block hidden">
+        <span class="lbl-sm">NEXUS HP</span>
+        <div id="nexus-bars">
+          <div><span class="team-blue">BLUE:</span> <span id="nexus-blue-hp">1000</span></div>
+          <div><span class="team-red">RED:</span> <span id="nexus-red-hp">1000</span></div>
+        </div>
+      </div>
+
+      <!-- 공통: TIME -->
+      <div class="hud-block"><span class="lbl-sm">TIME</span><b id="timer">3:00</b></div>
+
+      <!-- 공통: ROOM -->
+      <div class="hud-block"><span class="lbl-sm">ROOM</span><b id="room-info">-</b></div>
+
+      <!-- 공통: GOLD (인게임 재화) -->
+      <div class="hud-block" id="hud-gold">
+        <span class="lbl-sm">GOLD</span>
+        <b id="hud-gold-val" style="color:#ffd700">0</b>
+      </div>
+    </div>
+
+    <canvas id="game" width="800" height="576"></canvas>
+
+    <!-- Countdown overlay -->
+    <div id="countdown-overlay" class="hidden">
+      <div id="countdown-text">3</div>
+    </div>
+
+    <!-- Skill cooldown bar (Overwatch-style, bottom-left of canvas) -->
+    <div id="skill-bar">
+      <div class="skill-slot" data-slot="ROLL">
+        <div class="skill-key">SPACE</div>
+        <div class="skill-icon">🌀</div>
+        <div class="skill-cd"></div>
+        <div class="skill-name">ROLL</div>
+      </div>
+      <div class="skill-slot" data-slot="Q">
+        <div class="skill-key">Q</div>
+        <div class="skill-icon">⚡</div>
+        <div class="skill-cd"></div>
+        <div class="skill-name">-</div>
+      </div>
+      <div class="skill-slot" data-slot="E">
+        <div class="skill-key">E</div>
+        <div class="skill-icon">✨</div>
+        <div class="skill-cd"></div>
+        <div class="skill-name">-</div>
+      </div>
+    </div>
+
+    <div id="kill-feed"></div>
+
+    <!-- Tab scoreboard (FPS-style transparent overlay) -->
+    <div id="scoreboard" class="hidden">
+      <div class="scoreboard-header">
+        <div class="sb-match">
+          <span class="sb-lbl">FLAG HOLD</span>
+          <span class="team-time team-blue" id="sb-blue-time">0.0s</span>
+          <span class="sb-vs">VS</span>
+          <span class="team-time team-red" id="sb-red-time">0.0s</span>
+        </div>
+        <div class="sb-match">
+          <span class="sb-lbl">TIME LEFT</span>
+          <b id="sb-time-left">3:00</b>
+        </div>
+      </div>
+      <div class="scoreboard-teams">
+        <div class="team-panel team-blue-bg">
+          <h3>BLUE</h3>
+          <table>
+            <thead><tr><th>PLAYER</th><th>K</th><th>D</th><th>FLAG</th></tr></thead>
+            <tbody id="sb-blue-body"></tbody>
+          </table>
+        </div>
+        <div class="team-panel team-red-bg">
+          <h3>RED</h3>
+          <table>
+            <thead><tr><th>PLAYER</th><th>K</th><th>D</th><th>FLAG</th></tr></thead>
+            <tbody id="sb-red-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="death-overlay" class="hidden">
+      <h2>ELIMINATED</h2>
+      <p id="respawn-text">3</p>
+      <div class="respawn-panel">
+        <p class="lbl-sm">RESPAWN WITH</p>
+        <div id="respawn-weapon-grid" class="weapon-mini-grid"></div>
+        <p class="hint-sm">선택한 무기는 부활 시 적용됩니다</p>
+      </div>
+    </div>
+
+    <!-- 인게임 상점 패널 -->
+    <div id="ingame-shop" class="hidden">
+      <div class="ingame-shop-header">
+        <span>🛒 상점</span>
+        <span id="ingame-shop-gold">💰 0</span>
+        <button id="btn-ingame-shop-close">✕</button>
+      </div>
+      <div class="ingame-shop-tabs">
+        <button class="ishop-tab active" data-slot="ring">💍 반지</button>
+        <button class="ishop-tab" data-slot="boots">👟 신발</button>
+        <button class="ishop-tab" data-slot="armor">🧥 옷</button>
+        <button class="ishop-tab" data-slot="helm">🪖 모자</button>
+        <button class="ishop-tab" data-slot="weapon_upgrade">⚔️ 무기</button>
+      </div>
+      <div id="ingame-shop-grid" class="ingame-shop-grid"></div>
+      <p id="ingame-shop-msg" class="ingame-shop-msg"></p>
+    </div>
+  </div>
+
+  <!-- ============ RESULT ============ -->
+  <div id="screen-result" class="screen">
+    <h1>MATCH OVER</h1>
+    <p class="winner" id="result-winner">-</p>
+    <div id="result-scoreboard"></div>
+    <button id="btn-back" class="primary">로비로 돌아가기</button>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="animation.js"></script>
+  <script src="renderer.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
